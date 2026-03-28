@@ -190,7 +190,7 @@ mod cuda_impl {
             // Metadata dump (first 5 calls)
             static CALL_COUNT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
             let call_num = CALL_COUNT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-            let probe = call_num < 15;
+            let probe = call_num < 25;
             if probe {
                 eprintln!("STEP {} prefill={} toks={:?} pos={:?} slots={:?} ctx={:?} maxctx={}",
                     call_num, is_prefill, token_ids, positions,
@@ -387,6 +387,9 @@ mod cuda_impl {
                 k_proj:                    g(&format!("model.layers.{i}.self_attn.k_proj.weight"))?,
                 v_proj:                    g(&format!("model.layers.{i}.self_attn.v_proj.weight"))?,
                 o_proj:                    g(&format!("model.layers.{i}.self_attn.o_proj.weight"))?,
+                q_proj_bias:               self.weights.get(&format!("model.layers.{i}.self_attn.q_proj.bias")),
+                k_proj_bias:               self.weights.get(&format!("model.layers.{i}.self_attn.k_proj.bias")),
+                v_proj_bias:               self.weights.get(&format!("model.layers.{i}.self_attn.v_proj.bias")),
                 post_attention_layernorm:  g(&format!("model.layers.{i}.post_attention_layernorm.weight"))?,
                 gate_proj:                 g(&format!("model.layers.{i}.mlp.gate_proj.weight"))?,
                 up_proj:                   g(&format!("model.layers.{i}.mlp.up_proj.weight"))?,
